@@ -30,7 +30,7 @@ const css = fs.readFileSync(path.join(ROOT_DIR, 'src/styles/main.css'), 'utf-8')
 
 const checks = [
   { name: 'HTML has viewport meta', pass: html.includes('name="viewport"') },
-  { name: 'HTML links to main.css and main.js', pass: html.includes('href="src/styles/main.css"') && html.includes('src="src/scripts/main.js"') },
+  { name: 'HTML links to main.css and main.js', pass: /href="src\/styles\/main\.css(\?[^"]*)?"/.test(html) && /src="src\/scripts\/main\.js(\?[^"]*)?"/.test(html) },
   { name: 'HTML matches mockup headline: "Hello, I\'m Dr. Brooks."', pass: html.includes('Hello, I&apos;m Dr. Brooks.') || html.includes("Hello, I'm Dr. Brooks.") },
   { name: 'HTML has 4 Connected Timeline nodes (Essays, Novels, Services, Certifications)', pass: ['essays', 'novels', 'services', 'certifications'].every(p => html.includes(`data-pillar="${p}"`)) },
   { name: 'HTML and CSS implement Detail Modal Dialog system', pass: html.includes('id="detailModalBackdrop"') && html.includes('id="detailModalDialog"') && css.includes('.modal-backdrop') && css.includes('.modal-dialog') },
@@ -40,7 +40,7 @@ const checks = [
   { name: 'CSS has [data-theme="dark"] tokens', pass: css.includes('[data-theme="dark"]') },
   { name: 'CSS has modern UX stem with ambient glow and traveling light beam', pass: css.includes('.timeline-spine') && css.includes('stem-travel-beam') && css.includes('--spine-glow') },
   { name: 'CSS has glassmorphic circular nodes with center micro-core pip', pass: css.includes('.timeline-node') && css.includes('.timeline-node::after') && css.includes('backdrop-filter: blur') },
-  { name: 'CSS has responsive media queries for mobile with exact stem alignment', pass: css.includes('@media (max-width: 640px)') && css.includes('left: 30px') },
+  { name: 'CSS has responsive media queries for mobile with exact stem alignment', pass: css.includes('@media (max-width: 640px)') && css.includes('left: 32px') },
   { name: 'All 4 timeline tiles have uniform card surface, border, and elevation styling', pass: css.includes('.timeline-item') && css.includes('background-color: var(--surface)') && css.includes('border: 1px solid var(--border-light)') && html.includes('<h2 class="timeline-title">Certifications</h2>') },
   { name: 'Top-right nav brunch link cleanly removed', pass: !html.includes('class="nav-link-btn"') && !html.includes('브런치 가기 &rarr;') },
   { name: 'Essays on the Essence links directly to Brunch', pass: html.includes('href="https://brunch.co.kr/@drbrooks"') && html.includes('data-pillar="essays"') },

@@ -2,8 +2,8 @@
 <html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>닥터브룩스 (Dr. Brooks) — &ldquo;Hello, I&apos;m Dr. Brooks.&rdquo;</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>닥터브룩스 (Dr. Brooks) — Hello, I&apos;m Dr. Brooks.</title>
   
   <!-- SEO & Social Meta -->
   <meta name="description" content="기획의 중심에는 ‘인간’이 있습니다. 12년차 제품기획자 닥터브룩스의 공식 포털. 기획의 본질, 소설, 웹 서비스, 공인 AI 자격증.">
@@ -12,7 +12,7 @@
 
   <!-- OpenGraph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="닥터브룩스 (Dr. Brooks) — &quot;Hello, I'm Dr. Brooks.&quot;">
+  <meta property="og:title" content="닥터브룩스 (Dr. Brooks) — Hello, I'm Dr. Brooks.">
   <meta property="og:description" content="기획의 ‘본질’, 사용자의 ‘관점’, 그리고 인간의 ‘한계’에 대해 파헤칩니다. 글도, 소설도, 웹 서비스도 만듭니다.">
   <meta property="og:image" content="http://t1.daumcdn.net/brunch/service/user/4XCX/image/ZwU9Gubgwzh5Ofks9tJJ6vuqnwY.png">
   <meta property="og:url" content="https://drbrooks.pages.dev/">
@@ -26,13 +26,14 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="http://t1.daumcdn.net/brunch/service/user/4XCX/image/ZwU9Gubgwzh5Ofks9tJJ6vuqnwY.png">
 
-  <!-- Google Fonts: Instrument Serif -->
+  <!-- Google Fonts: Google Sans & JetBrains Mono + Paperlogy (Korean) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="src/styles/main.css">
+  <link rel="stylesheet" href="src/styles/main.css?v=20261225_01">
 </head>
 <body>
 
@@ -219,13 +220,38 @@
 
   <!-- Main Editorial Canvas -->
   <main class="container main-content-wrapper">
-    <!-- Main Headline & Intro (Mockup Design) -->
-    <section class="editorial-hero">
-      <h1 class="editorial-title">&ldquo;Hello, I&apos;m Dr. Brooks.&rdquo;</h1>
-      <div class="editorial-intro">
-        <p>기획에 있어서 가장 중요한 것은 ‘왜’ 라는 질문을 제일 처음으로 가지는 것입니다.</p>
-        <p>그리고 문제의 ‘본질’, 그 문제에 대한 사용자의 ‘관점’, 그에 따른 인간 관점에서의 그 문제가 지닌 ‘한계’에 대해 파헤치는 것입니다.</p>
-        <p>기획의 중심에는 ‘인간’이 있습니다.</p>
+    <!-- Main Headline & Intro (Apple HIG Editorial Split — Left Sticky Pane) -->
+    <section class="editorial-hero" aria-label="닥터브룩스 소개 및 핵심 지표">
+      <div class="hig-hero-card">
+        <div class="hig-eyebrow">
+          <img src="http://t1.daumcdn.net/brunch/service/user/4XCX/image/ZwU9Gubgwzh5Ofks9tJJ6vuqnwY.png" alt="닥터브룩스 프로필" class="hig-eyebrow-avatar">
+          <span>SEOUL · PM · NOVELIST · BUILDER</span>
+        </div>
+        <h1 class="editorial-title">Hello, I&apos;m Dr. Brooks.</h1>
+        <div class="editorial-intro">
+          <p>기획에 있어서 가장 중요한 것은 ‘왜’ 라는 질문을 제일 처음으로 가지는 것입니다.</p>
+          <p>그리고 문제의 ‘본질’, 그 문제에 대한 사용자의 ‘관점’, 그에 따른 인간 관점에서의 그 문제가 지닌 ‘한계’에 대해 파헤치는 것입니다.</p>
+          <p>기획의 중심에는 ‘인간’이 있습니다.</p>
+        </div>
+
+        <div class="hig-stats-grid" aria-label="핵심 아카이브 지표">
+          <a href="#pillar-essays" class="hig-stat-tile">
+            <strong class="hig-stat-value">193</strong>
+            <span class="hig-stat-label">브런치 에세이</span>
+          </a>
+          <a href="#pillar-novels" class="hig-stat-tile">
+            <strong class="hig-stat-value">4</strong>
+            <span class="hig-stat-label">문피아 소설</span>
+          </a>
+          <a href="./services/" class="hig-stat-tile">
+            <strong class="hig-stat-value">13</strong>
+            <span class="hig-stat-label">웹 서비스</span>
+          </a>
+          <a href="#pillar-certifications" class="hig-stat-tile">
+            <strong class="hig-stat-value">7</strong>
+            <span class="hig-stat-label">AI 자격증</span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -264,7 +290,7 @@
         </div>
 
         <!-- Node 1: Essays on the Essence (Direct to Brunch & Thoughts) -->
-        <article class="timeline-item" data-pillar="essays" tabindex="0" aria-label="Essays on the Essence — 기획과 사유의 글">
+        <article id="pillar-essays" class="timeline-item" data-pillar="essays" data-index="01" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Essays on the Essence — 브런치 / Thoughts 선택 팝업 열기">
           <div class="timeline-node" aria-hidden="true"></div>
           <div class="timeline-body">
             <div class="timeline-header">
@@ -285,7 +311,7 @@
         </article>
 
         <!-- Node 2: Novels (Detail Modal Popup) -->
-        <article class="timeline-item" data-pillar="novels" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Novels 상세 팝업 열기">
+        <article id="pillar-novels" class="timeline-item" data-pillar="novels" data-index="02" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Novels 상세 팝업 열기">
           <div class="timeline-node" aria-hidden="true"></div>
           <div class="timeline-body">
             <div class="timeline-header">
@@ -299,7 +325,7 @@
         </article>
 
         <!-- Node 3: Web Services (Direct to Dr. Brooks Services) -->
-        <a href="./services/" class="timeline-item" data-pillar="services" aria-label="Web Services — Dr. Brooks Services 바로가기">
+        <a href="./services/" class="timeline-item" data-pillar="services" data-index="03" aria-label="Web Services — Dr. Brooks Services 바로가기">
           <div class="timeline-node" aria-hidden="true"></div>
           <div class="timeline-body">
             <div class="timeline-header">
@@ -313,7 +339,7 @@
         </a>
 
         <!-- Node 4: Certifications (Detail Modal Popup) -->
-        <article class="timeline-item" data-pillar="certifications" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Certifications 상세 팝업 열기">
+        <article id="pillar-certifications" class="timeline-item" data-pillar="certifications" data-index="04" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Certifications 상세 팝업 열기">
           <div class="timeline-node" aria-hidden="true"></div>
           <div class="timeline-body">
             <div class="timeline-header">
@@ -357,6 +383,6 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="src/scripts/main.js"></script>
+  <script src="src/scripts/main.js?v=20261225_01"></script>
 </body>
 </html>

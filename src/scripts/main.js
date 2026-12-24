@@ -372,12 +372,12 @@ class BlogApp {
       } else if (pillar === "essays") {
         item.addEventListener("click", (e) => {
           if (e.target.closest("a")) return;
-          window.open("https://brunch.co.kr/@drbrooks", "_blank", "noopener,noreferrer");
+          this.openModal("essays");
         });
         item.addEventListener("keydown", (e) => {
           if ((e.key === "Enter" || e.key === " ") && !e.target.closest("a")) {
             e.preventDefault();
-            window.open("https://brunch.co.kr/@drbrooks", "_blank", "noopener,noreferrer");
+            this.openModal("essays");
           }
         });
       }
@@ -427,11 +427,9 @@ class BlogApp {
 
   handleInitialHash() {
     const hash = window.location.hash.replace("#", "");
-    if (hash === "essays") {
-      window.open("https://brunch.co.kr/@drbrooks", "_blank", "noopener,noreferrer");
-    } else if (hash === "services") {
+    if (hash === "services") {
       window.location.href = "./services/";
-    } else if (["novels", "certifications"].includes(hash)) {
+    } else if (["essays", "novels", "certifications"].includes(hash)) {
       this.openModal(hash, false);
     }
   }
@@ -502,18 +500,37 @@ class BlogApp {
   }
 
   renderEssaysModal() {
-    const articles = this.data.articles || [];
     return `
       <div class="modal-banner">
         <p class="modal-banner-desc">
-          기획의 본질과 사용자 경험, 일과 심리에 관한 사유. 카카오 브런치에서 193편의 글을 연재하고 있습니다.
+          이동할 채널을 선택하세요. 기획의 본질과 사용자 관점에 관한 글을 브런치와 지식 네트워크 아카이브(Thoughts)에서 읽으실 수 있습니다.
         </p>
-        <a href="https://brunch.co.kr/@drbrooks" target="_blank" rel="noopener noreferrer" class="btn-primary-sm">
-          브런치 블로그 방문 (@drbrooks) &rarr;
-        </a>
       </div>
-      <div class="modal-card-list">
-        ${articles.map(article => this.createArticleCard(article)).join("")}
+      <div class="essay-choice-grid" role="list">
+        <a href="https://brunch.co.kr/@drbrooks" target="_blank" rel="noopener noreferrer" class="essay-choice-card" role="listitem">
+          <div class="essay-choice-top">
+            <span class="essay-choice-idx">01</span>
+            <span class="essay-choice-badge">193편 연재</span>
+          </div>
+          <h4 class="essay-choice-title">브런치 (Brunch)</h4>
+          <p class="essay-choice-desc">12년차 제품기획자의 시각으로 기록한 기획의 본질, 조직, 사용자 경험에 관한 에세이 모음입니다.</p>
+          <div class="essay-choice-foot">
+            <span class="essay-choice-url">brunch.co.kr/@drbrooks</span>
+            <span class="essay-choice-arrow">&nearr;</span>
+          </div>
+        </a>
+        <a href="https://drbrookskim.github.io/thoughts/" target="_blank" rel="noopener noreferrer" class="essay-choice-card" role="listitem">
+          <div class="essay-choice-top">
+            <span class="essay-choice-idx">02</span>
+            <span class="essay-choice-badge">지식 그래프</span>
+          </div>
+          <h4 class="essay-choice-title">Dr. Brooks Thoughts</h4>
+          <p class="essay-choice-desc">브런치 글을 주제와 맥락으로 연결해 탐색할 수 있는 인터랙티브 생각 아카이브입니다.</p>
+          <div class="essay-choice-foot">
+            <span class="essay-choice-url">drbrookskim.github.io/thoughts</span>
+            <span class="essay-choice-arrow">&nearr;</span>
+          </div>
+        </a>
       </div>
     `;
   }

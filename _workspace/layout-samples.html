@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. Brooks — start-layout 6종 레이아웃 비교 워크벤치</title>
+  <style>
+    /* =====================================================================
+       Workbench Shell (샘플 비교 도구 UI — 각 디자인 시스템과 완전히 분리)
+       ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .wb-header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 12px 20px;
+    }
+    .wb-top {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .wb-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .wb-title { font-size: 14px; font-weight: 700; color: #f8fafc; letter-spacing: -0.01em; }
+    .wb-title span { color: #38bdf8; font-weight: 600; }
+    .wb-data-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .wb-data-pill.fallback {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .wb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .wb-seg {
+      display: inline-flex;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .wb-seg button, .wb-toggle-btn {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .wb-seg button:hover, .wb-toggle-btn:hover { color: #f1f5f9; }
+    .wb-seg button.active { background: #38bdf8; color: #0f172a; }
+    .wb-toggle-btn {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+    .wb-toggle-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border-color: #38bdf8;
+    }
+
+    .wb-tabs-row {
+      max-width: 1520px;
+      margin: 10px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wb-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .wb-tab {
+      background: rgba(30, 41, 59, 0.72);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .wb-tab:hover { border-color: #38bdf8; color: #f8fafc; }
+    .wb-tab.active { background: #f8fafc; color: #0f172a; border-color: #f8fafc; }
+
+    .wb-compare-pick {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .wb-compare-pick.show { display: inline-flex; }
+    .wb-compare-pick select {
+      background: rgba(30, 41, 59, 0.95);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .wb-stage-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 20px 48px;
+    }
+    .wb-stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      justify-items: center;
+    }
+    .wb-stage-grid.is-compare {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      justify-items: stretch;
+    }
+    @media (max-width: 1024px) {
+      .wb-stage-grid.is-compare { grid-template-columns: 1fr; }
+    }
+
+    .wb-pane { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .wb-pane-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+    .wb-meta-text { font-size: 12.5px; color: #cbd5e1; }
+    .wb-meta-text strong { color: #f8fafc; }
+    .wb-token-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .wb-token {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .wb-frame {
+      position: relative;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      transition: max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .wb-frame.vp-desktop { max-width: 1280px; }
+    .wb-frame.vp-tablet { max-width: 768px; }
+    .wb-frame.vp-mobile { max-width: 390px; }
+
+    /* Grid Overlay */
+    .grid-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      padding: 0 24px;
+    }
+    .show-grid .grid-overlay { display: grid; gap: 16px; }
+    .grid-overlay-col {
+      background: rgba(244, 63, 94, 0.12);
+      border-left: 1px dashed rgba(244, 63, 94, 0.42);
+      border-right: 1px dashed rgba(244, 63, 94, 0.42);
+      height: 100%;
+    }
+    .grid-overlay-label {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      z-index: 51;
+      display: none;
+      background: rgba(190, 18, 60, 0.9);
+      color: #ffffff;
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .show-grid .grid-overlay-label { display: inline-block; }
+
+    .sample-canvas { min-height: 540px; position: relative; }
+    .s-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+    /* =====================================================================
+       1. APPLE HIG (Safe Area, compact/regular, 8pt)
+       ===================================================================== */
+    .sys-apple {
+      --ap-bg: linear-gradient(180deg, #1b5fa8 0%, #3d8fde 45%, #8ec5f7 100%);
+      --ap-nav-bg: rgba(255, 255, 255, 0.72);
+      --ap-surface: rgba(255, 255, 255, 0.88);
+      --ap-border: rgba(255, 255, 255, 0.72);
+      --ap-ink: #0b1c33;
+      --ap-muted: #475569;
+      --ap-accent: #0071e3;
+      --ap-pill-bg: rgba(0, 113, 227, 0.12);
+      background: var(--ap-bg);
+      color: var(--ap-ink);
+    }
+    .sys-apple.is-dark {
+      --ap-bg: linear-gradient(180deg, #06101f 0%, #0d1f3a 50%, #153057 100%);
+      --ap-nav-bg: rgba(10, 18, 34, 0.76);
+      --ap-surface: rgba(19, 30, 50, 0.84);
+      --ap-border: rgba(125, 211, 252, 0.18);
+      --ap-ink: #f8fafc;
+      --ap-muted: #cbd5e1;
+      --ap-accent: #56b4ff;
+      --ap-pill-bg: rgba(56, 189, 248, 0.18);
+    }
+    .sys-apple .ap-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 24px;
+      background: var(--ap-nav-bg);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--ap-border);
+    }
+    .sys-apple .ap-brand { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+    .sys-apple .ap-pill {
+      background: var(--ap-pill-bg); color: var(--ap-accent);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+    .sys-apple .ap-container { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+    .sys-apple .ap-safe-note {
+      display: inline-block; font-size: 11px; font-weight: 600; color: #fff;
+      background: rgba(11, 28, 51, 0.42); padding: 4px 10px; border-radius: 999px; margin-bottom: 16px;
+    }
+    .sys-apple .ap-hero h1 {
+      font-family: Georgia, "Times New Roman", serif; font-size: 36px; line-height: 1.12;
+      color: #ffffff; margin-bottom: 12px; letter-spacing: -0.02em;
+    }
+    .sys-apple .ap-hero p { font-size: 14px; color: rgba(255,255,255,0.9); margin-bottom: 28px; line-height: 1.65; }
+    .sys-apple .ap-stack { display: flex; flex-direction: column; gap: 16px; }
+    .sys-apple .ap-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .sys-apple .ap-card {
+      background: var(--ap-surface); backdrop-filter: blur(24px);
+      border: 1px solid var(--ap-border); border-radius: 18px; padding: 20px 24px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+    }
+    .sys-apple .ap-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .sys-apple .ap-card h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+    .sys-apple .ap-card p { font-size: 13px; color: var(--ap-muted); line-height: 1.6; }
+    .vp-mobile .sys-apple .ap-container { padding: 24px 16px; }
+    .vp-mobile .sys-apple .ap-hero h1 { font-size: 28px; }
+    .vp-mobile .sys-apple .ap-grid-2 { grid-template-columns: 1fr; }
+    .vp-mobile .sys-apple .ap-card { padding: 16px; }
+
+    /* =====================================================================
+       2. MATERIAL DESIGN 3 (List-Detail, Tonal Surfaces, 4dp/8dp)
+       ===================================================================== */
+    .sys-m3 {
+      --m3-bg: #f6f8fc;
+      --m3-surface: #ffffff;
+      --m3-surface-var: #e8eef7;
+      --m3-primary: #0b57d0;
+      --m3-primary-container: #d3e3fd;
+      --m3-on-pc: #041e49;
+      --m3-ink: #1f1f1f;
+      --m3-muted: #444746;
+      --m3-border: #e1e3e1;
+      background: var(--m3-bg);
+      color: var(--m3-ink);
+    }
+    .sys-m3.is-dark {
+      --m3-bg: #111318;
+      --m3-surface: #1d2026;
+      --m3-surface-var: #282e38;
+      --m3-primary: #a8c7fa;
+      --m3-primary-container: #0842a0;
+      --m3-on-pc: #e8f0fe;
+      --m3-ink: #e2e2e9;
+      --m3-muted: #c4c6d0;
+      --m3-border: #333742;
+    }
+    .sys-m3 .m3-topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 24px; background: var(--m3-surface); border-bottom: 1px solid var(--m3-border);
+    }
+    .sys-m3 .m3-brand { font-size: 16px; font-weight: 700; }
+    .sys-m3 .m3-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 24px 0; }
+    .sys-m3 .m3-chip {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--m3-border);
+      background: var(--m3-surface); font-size: 11.5px; font-weight: 600; color: var(--m3-muted);
+    }
+    .sys-m3 .m3-chip.active { background: var(--m3-primary-container); border-color: transparent; color: var(--m3-on-pc); }
+    .sys-m3 .m3-body {
+      padding: 16px 24px 28px;
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: start;
+    }
+    .sys-m3 .m3-list { display: flex; flex-direction: column; gap: 10px; max-height: 520px; overflow-y: auto; padding-right: 4px; }
+    .sys-m3 .m3-item {
+      background: var(--m3-surface); border-radius: 16px; padding: 14px 16px;
+      border: 1px solid var(--m3-border); cursor: pointer;
+    }
+    .sys-m3 .m3-item.selected { background: var(--m3-primary-container); border-color: transparent; color: var(--m3-on-pc); }
+    .sys-m3 .m3-item h3 { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+    .sys-m3 .m3-item p { font-size: 12px; color: var(--m3-muted); }
+    .sys-m3 .m3-item.selected p { color: var(--m3-on-pc); opacity: 0.88; }
+    .sys-m3 .m3-detail {
+      background: var(--m3-surface); border-radius: 24px; padding: 24px;
+      border: 1px solid var(--m3-border); position: sticky; top: 12px;
+    }
+    .sys-m3 .m3-badge {
+      display: inline-block; background: var(--m3-surface-var); color: var(--m3-primary);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-bottom: 10px;
+    }
+    .sys-m3 .m3-detail h2 { font-size: 20px; margin-bottom: 8px; }
+    .sys-m3 .m3-detail p { font-size: 13px; color: var(--m3-muted); margin-bottom: 16px; line-height: 1.65; }
+    .sys-m3 .m3-fab {
+      display: inline-flex; background: var(--m3-primary); color: #062e6f;
+      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .sys-m3:not(.is-dark) .m3-fab { color: #ffffff; }
+    .vp-tablet .sys-m3 .m3-body, .vp-mobile .sys-m3 .m3-body { grid-template-columns: 1fr; }
+    .vp-mobile .sys-m3 .m3-body { padding: 14px; }
+    .vp-mobile .sys-m3 .m3-chips { padding: 10px 14px 0; }
+
+    /* =====================================================================
+       3. MICROSOFT FLUENT 2 (4px Ramp, 12-Col Reflow)
+       ===================================================================== */
+    .sys-fluent {
+      --fl-bg: #f5f5f5;
+      --fl-surface: #ffffff;
+      --fl-surface-alt: #fafafa;
+      --fl-border: #e0e0e0;
+      --fl-ink: #242424;
+      --fl-muted: #616161;
+      --fl-brand: #0f6cbd;
+      --fl-brand-bg: #ebf3fc;
+      background: var(--fl-bg); color: var(--fl-ink);
+    }
+    .sys-fluent.is-dark {
+      --fl-bg: #141414;
+      --fl-surface: #242424;
+      --fl-surface-alt: #1f1f1f;
+      --fl-border: #3d3d3d;
+      --fl-ink: #f5f5f5;
+      --fl-muted: #bdbdbd;
+      --fl-brand: #62abf5;
+      --fl-brand-bg: #1c324a;
+    }
+    .sys-fluent .fl-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 24px; background: var(--fl-surface); border-bottom: 1px solid var(--fl-border);
+    }
+    .sys-fluent .fl-brand { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .sys-fluent .fl-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--fl-brand); }
+    .sys-fluent .fl-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; padding: 24px; }
+    .sys-fluent .fl-aside {
+      grid-column: span 4; background: var(--fl-surface); border: 1px solid var(--fl-border);
+      border-radius: 8px; padding: 20px; align-self: start;
+    }
+    .sys-fluent .fl-aside h1 { font-size: 22px; line-height: 1.25; margin-bottom: 10px; }
+    .sys-fluent .fl-aside p { font-size: 12.5px; color: var(--fl-muted); line-height: 1.6; margin-bottom: 16px; }
+    .sys-fluent .fl-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .sys-fluent .fl-stat {
+      background: var(--fl-surface-alt); border: 1px solid var(--fl-border); border-radius: 6px; padding: 10px;
+    }
+    .sys-fluent .fl-stat strong { display: block; font-size: 17px; color: var(--fl-brand); }
+    .sys-fluent .fl-stat span { font-size: 11px; color: var(--fl-muted); }
+    .sys-fluent .fl-main { grid-column: span 8; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .sys-fluent .fl-card {
+      background: var(--fl-surface); border: 1px solid var(--fl-border);
+      border-radius: 8px; padding: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .sys-fluent .fl-card-tag {
+      display: inline-block; font-size: 10.5px; font-weight: 600; color: var(--fl-brand);
+      background: var(--fl-brand-bg); padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+    }
+    .sys-fluent .fl-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .sys-fluent .fl-card p { font-size: 12px; color: var(--fl-muted); line-height: 1.5; }
+    .vp-tablet .sys-fluent .fl-aside, .vp-tablet .sys-fluent .fl-main { grid-column: span 12; }
+    .vp-mobile .sys-fluent .fl-grid { padding: 16px; gap: 12px; }
+    .vp-mobile .sys-fluent .fl-aside, .vp-mobile .sys-fluent .fl-main { grid-column: span 12; grid-template-columns: 1fr; }
+
+    /* =====================================================================
+       4. IBM CARBON (16-Col 2x Grid, Sharp Corners)
+       ===================================================================== */
+    .sys-carbon {
+      --cb-bg: #f4f4f4;
+      --cb-surface: #ffffff;
+      --cb-ink: #161616;
+      --cb-muted: #525252;
+      --cb-border: #c6c6c6;
+      --cb-hairline: #e0e0e0;
+      --cb-blue: #0f62fe;
+      background: var(--cb-bg); color: var(--cb-ink);
+    }
+    .sys-carbon.is-dark {
+      --cb-bg: #161616;
+      --cb-surface: #262626;
+      --cb-ink: #f4f4f4;
+      --cb-muted: #c6c6c6;
+      --cb-border: #525252;
+      --cb-hairline: #393939;
+      --cb-blue: #78a9ff;
+    }
+    .sys-carbon .cb-header {
+      background: #161616; color: #f4f4f4; border-bottom: 1px solid #393939;
+      padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+    }
+    .sys-carbon .cb-wrap { padding: 20px 24px; }
+    .sys-carbon .cb-hero {
+      background: var(--cb-surface); border-bottom: 1px solid var(--cb-border);
+      padding: 20px 24px; display: grid; grid-template-columns: repeat(16, 1fr); gap: 16px; margin-bottom: 16px;
+    }
+    .sys-carbon .cb-hero-label { grid-column: span 4; font-size: 11px; color: var(--cb-muted); font-family: ui-monospace, monospace; }
+    .sys-carbon .cb-hero-body { grid-column: span 12; }
+    .sys-carbon .cb-hero-body h1 { font-size: 26px; font-weight: 400; margin-bottom: 6px; }
+    .sys-carbon .cb-hero-body p { font-size: 12.5px; color: var(--cb-muted); }
+    .sys-carbon .cb-row {
+      display: grid; grid-template-columns: repeat(16, 1fr); gap: 16px;
+      background: var(--cb-surface); border-bottom: 1px solid var(--cb-hairline);
+      padding: 14px 24px; align-items: start;
+    }
+    .sys-carbon .cb-col-meta { grid-column: span 4; }
+    .sys-carbon .cb-idx { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--cb-blue); display: block; margin-bottom: 2px; }
+    .sys-carbon .cb-col-meta strong { font-size: 13.5px; font-weight: 600; }
+    .sys-carbon .cb-col-main { grid-column: span 9; font-size: 12.5px; color: var(--cb-muted); line-height: 1.5; }
+    .sys-carbon .cb-col-act { grid-column: span 3; text-align: right; font-size: 11.5px; font-weight: 600; color: var(--cb-blue); }
+    .vp-tablet .sys-carbon .cb-col-meta, .vp-tablet .sys-carbon .cb-hero-label { grid-column: span 16; }
+    .vp-tablet .sys-carbon .cb-col-main, .vp-tablet .sys-carbon .cb-hero-body { grid-column: span 12; }
+    .vp-tablet .sys-carbon .cb-col-act { grid-column: span 4; }
+    .vp-mobile .sys-carbon .cb-wrap { padding: 12px; }
+    .vp-mobile .sys-carbon .cb-row, .vp-mobile .sys-carbon .cb-hero { padding: 14px; gap: 6px; }
+    .vp-mobile .sys-carbon .cb-col-meta,
+    .vp-mobile .sys-carbon .cb-col-main,
+    .vp-mobile .sys-carbon .cb-col-act,
+    .vp-mobile .sys-carbon .cb-hero-label,
+    .vp-mobile .sys-carbon .cb-hero-body { grid-column: span 16; text-align: left; }
+
+    /* =====================================================================
+       5. ATLASSIAN DESIGN SYSTEM (Unified 8px Tokens)
+       ===================================================================== */
+    .sys-atlassian {
+      --at-bg: #f7f8f9;
+      --at-surface: #ffffff;
+      --at-ink: #172b4d;
+      --at-muted: #44546f;
+      --at-border: #dcdfe4;
+      --at-blue: #0c66e4;
+      --at-blue-bg: #e9f2ff;
+      background: var(--at-bg); color: var(--at-ink);
+    }
+    .sys-atlassian.is-dark {
+      --at-bg: #1d2125;
+      --at-surface: #22272b;
+      --at-ink: #dee4ea;
+      --at-muted: #9fadbc;
+      --at-border: #38414a;
+      --at-blue: #579dff;
+      --at-blue-bg: #1c2b41;
+    }
+    .sys-atlassian .at-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 24px; background: var(--at-surface); border-bottom: 1px solid var(--at-border);
+    }
+    .sys-atlassian .at-wrap { max-width: 1120px; margin: 0 auto; padding: 24px; }
+    .sys-atlassian .at-banner {
+      background: var(--at-surface); border: 1px solid var(--at-border); border-radius: 6px;
+      padding: 24px; margin-bottom: 24px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .sys-atlassian .at-banner h1 { font-size: 20px; margin-bottom: 4px; }
+    .sys-atlassian .at-banner p { font-size: 12.5px; color: var(--at-muted); }
+    .sys-atlassian .at-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .sys-atlassian .at-card {
+      background: var(--at-surface); border: 1px solid var(--at-border); border-radius: 6px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .sys-atlassian .at-lozenge {
+      display: inline-block; background: var(--at-blue-bg); color: var(--at-blue);
+      font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 3px;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    .sys-atlassian .at-card h3 { font-size: 14.5px; margin-bottom: 6px; }
+    .sys-atlassian .at-card p { font-size: 12px; color: var(--at-muted); line-height: 1.55; }
+    .sys-atlassian .at-token-foot {
+      font-family: ui-monospace, monospace; font-size: 10px; color: var(--at-muted);
+      border-top: 1px solid var(--at-border); padding-top: 8px;
+    }
+    .vp-tablet .sys-atlassian .at-grid { grid-template-columns: repeat(2, 1fr); }
+    .vp-mobile .sys-atlassian .at-wrap { padding: 16px; }
+    .vp-mobile .sys-atlassian .at-grid { grid-template-columns: 1fr; }
+
+    /* =====================================================================
+       6. ANT DESIGN (Header / Sider / Content / Footer, 24-Col Grid)
+       ===================================================================== */
+    .sys-ant {
+      --an-bg: #f5f5f5;
+      --an-surface: #ffffff;
+      --an-border: #f0f0f0;
+      --an-ink: rgba(0, 0, 0, 0.88);
+      --an-muted: rgba(0, 0, 0, 0.55);
+      --an-primary: #1677ff;
+      --an-primary-bg: #e6f4ff;
+      background: var(--an-bg); color: var(--an-ink);
+    }
+    .sys-ant.is-dark {
+      --an-bg: #000000;
+      --an-surface: #141414;
+      --an-border: #303030;
+      --an-ink: rgba(255, 255, 255, 0.88);
+      --an-muted: rgba(255, 255, 255, 0.55);
+      --an-primary: #4096ff;
+      --an-primary-bg: #111d2c;
+    }
+    .sys-ant .an-shell { display: flex; flex-direction: column; min-height: 540px; }
+    .sys-ant .an-header {
+      height: 50px; background: #001529; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 20px; font-size: 13.5px; font-weight: 600;
+    }
+    .sys-ant .an-middle { display: flex; flex: 1; }
+    .sys-ant .an-sider {
+      width: 190px; flex-shrink: 0; background: var(--an-surface);
+      border-right: 1px solid var(--an-border); padding: 12px 8px;
+    }
+    .sys-ant .an-menu-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 10px; border-radius: 6px; font-size: 12px; color: var(--an-muted); margin-bottom: 2px;
+    }
+    .sys-ant .an-menu-item.active { background: var(--an-primary-bg); color: var(--an-primary); font-weight: 600; }
+    .sys-ant .an-content { flex: 1; padding: 16px; }
+    .sys-ant .an-kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .sys-ant .an-kpi {
+      background: var(--an-surface); border: 1px solid var(--an-border); border-radius: 8px; padding: 12px;
+    }
+    .sys-ant .an-kpi span { font-size: 11px; color: var(--an-muted); display: block; margin-bottom: 2px; }
+    .sys-ant .an-kpi strong { font-size: 18px; font-weight: 700; }
+    .sys-ant .an-grid { display: grid; grid-template-columns: repeat(24, 1fr); gap: 10px; }
+    .sys-ant .an-card {
+      grid-column: span 8; background: var(--an-surface); border: 1px solid var(--an-border);
+      border-radius: 8px; padding: 14px;
+    }
+    .sys-ant .an-card h3 { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+    .sys-ant .an-card p { font-size: 11.5px; color: var(--an-muted); line-height: 1.5; }
+    .sys-ant .an-footer {
+      text-align: center; padding: 10px; font-size: 11px; color: var(--an-muted);
+      border-top: 1px solid var(--an-border); background: var(--an-bg);
+    }
+    .vp-tablet .sys-ant .an-sider { width: 150px; }
+    .vp-tablet .sys-ant .an-card { grid-column: span 12; }
+    .vp-tablet .sys-ant .an-kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .vp-mobile .sys-ant .an-sider { display: none; }
+    .vp-mobile .sys-ant .an-kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .vp-mobile .sys-ant .an-card { grid-column: span 24; }
+  </style>
+</head>
+<body>
+  <header class="wb-header">
+    <div class="wb-top">
+      <div class="wb-title-wrap">
+        <div class="wb-title">Dr. Brooks <span>start-layout</span> 비교 워크벤치</div>
+        <span class="wb-data-pill fallback" id="dataStatus">내장 스냅샷</span>
+      </div>
+      <div class="wb-controls">
+        <div class="wb-seg" id="pageToggle" aria-label="데이터 뷰 선택">
+          <button type="button" data-page="main" class="active">메인</button>
+          <button type="button" data-page="services">서비스 (13)</button>
+          <button type="button" data-page="novels">소설 (4)</button>
+          <button type="button" data-page="certs">자격증 (7)</button>
+        </div>
+        <div class="wb-seg" id="vpToggle" aria-label="뷰포트 선택">
+          <button type="button" data-vp="desktop" class="active">Desktop</button>
+          <button type="button" data-vp="tablet">Tablet</button>
+          <button type="button" data-vp="mobile">Mobile</button>
+        </div>
+        <button type="button" class="wb-toggle-btn" id="themeBtn">☀️ Light</button>
+        <button type="button" class="wb-toggle-btn" id="gridBtn"># Grid</button>
+        <button type="button" class="wb-toggle-btn" id="compareBtn">⇆ Compare</button>
+      </div>
+    </div>
+
+    <div class="wb-tabs-row">
+      <nav class="wb-tabs" id="systemTabs" aria-label="기준 디자인 시스템 선택">
+        <button type="button" class="wb-tab active" data-sys="apple">1. Apple HIG</button>
+        <button type="button" class="wb-tab" data-sys="m3">2. Material Design 3</button>
+        <button type="button" class="wb-tab" data-sys="fluent">3. Fluent 2</button>
+        <button type="button" class="wb-tab" data-sys="carbon">4. IBM Carbon</button>
+        <button type="button" class="wb-tab" data-sys="atlassian">5. Atlassian</button>
+        <button type="button" class="wb-tab" data-sys="ant">6. Ant Design</button>
+      </nav>
+      <div class="wb-compare-pick" id="comparePick">
+        <span>우측 비교:</span>
+        <select id="compareSelect" aria-label="비교 대상 디자인 시스템">
+          <option value="apple">1. Apple HIG</option>
+          <option value="m3" selected>2. Material Design 3</option>
+          <option value="fluent">3. Fluent 2</option>
+          <option value="carbon">4. IBM Carbon</option>
+          <option value="atlassian">5. Atlassian</option>
+          <option value="ant">6. Ant Design</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="wb-stage-wrap">
+    <div class="wb-stage-grid" id="stageGrid"></div>
+  </main>
+
+  <script>
+    const FALLBACK = {
+      pillars: [
+        { id: "01", title: "Essays on the Essence", badge: "브런치 193편", desc: "12년 동안 IT 프로덕트를 기획하며 쌓은 기획의 본질과 사용자 관점에 대한 사유." },
+        { id: "02", title: "Novels", badge: "문피아 4작품", desc: "SF 《토큰사회》, 장편 《초강마패》, 단편 《우블리에트의 파수꾼》, 《이산화탄소 조직》." },
+        { id: "03", title: "Web Services", badge: "13개 서비스", desc: "금융 분석, 투자 시뮬레이션, AI 생산성 도구를 Cloudflare 기반으로 직접 구축." },
+        { id: "04", title: "Certifications", badge: "Anthropic 7종", desc: "Claude Code, Model Context Protocol(MCP), 4D AI Fluency 공식 인증." }
+      ],
+      services: [
+        { id: 13, title: "EpochWave", categoryLabel: "역사 & 시장 파동", tagline: "1955 → 2026 역사와 시장의 파동 인터랙티브 아카이브" },
+        { id: 12, title: "Dr. Brooks Money & Knowledge Report", categoryLabel: "산업 리포트 아카이브", tagline: "산업 핵심 시그널 & 밸류체인 심층 분석 리포트 아카이브" },
+        { id: 11, title: "NOSTOS: Buy the Dip", categoryLabel: "전략 시뮬레이션", tagline: "눌림목 매수 & 다각적 매도 전략 AI 백테스팅 시뮬레이터" },
+        { id: 10, title: "Chart Deep Dive", categoryLabel: "차트 기술적 분석", tagline: "종목 캔들 차트 기반 지표 · 패턴 · 고급 기법 심층 분석 엔진" },
+        { id: 9, title: "NELCOME.md (SkillBoard)", categoryLabel: "에이전트 스킬 & 툴킷", tagline: "AI 에이전트 스킬 & 프롬프트 커스터마이징 툴킷 대시보드" },
+        { id: 8, title: "gitmark", categoryLabel: "개발자 툴 & 북마크", tagline: "GitHub 기반 지능형 북마크 & 아카이브 피드 PWA" },
+        { id: 7, title: "PITL", categoryLabel: "기획 & 생산성", tagline: "Starbucks Design System 기반 자율 제품 기획 워크스페이스" },
+        { id: 6, title: "Signnith News Finder", categoryLabel: "AI 뉴스 & 검색", tagline: "On-Demand AI 실시간 금융/산업 뉴스 브리핑 검색 엔진" },
+        { id: 5, title: "Dr. Brooks Thoughts", categoryLabel: "지식 그래프 & 아카이브", tagline: "브런치 연동 지식 네트워크 그래프 & 생각 아카이브" },
+        { id: 4, title: "EquiSense", categoryLabel: "주식 심층 분석", tagline: "펀더멘털 · 해자 · 정성적 · 기술적 4단계 주식 분석 플랫폼" },
+        { id: 3, title: "SIGNNITH", categoryLabel: "시장 인텔리전스", tagline: "실시간 주식 시장 시그널 & 수급 인텔리전스 대시보드" },
+        { id: 2, title: "오늘의 위스키", categoryLabel: "라이프스타일 & AI", tagline: "MBTI & 바이오리듬 맞춤형 위스키 큐레이션 엔진" },
+        { id: 1, title: "환율 NOW", categoryLabel: "금융 & 통화", tagline: "실시간 교차환율 계산기 및 통화 리포트 PWA" }
+      ],
+      novels: [
+        { id: "tokensociety", title: "토큰사회", badge: "하이퍼 리얼리스틱 SF", summary: "“질문에 돈이 드는 세상에서, 가장 비싼 질문은 진실이다.” AI 토큰 비용이 계층을 가르는 사회에서 벌어지는 계산의 서사." },
+        { id: "chogang-mapae", title: "초강마패", badge: "장편 웹소설", summary: "의문의 '마패'를 손에 넣은 흙수저 취준생이 초월적인 마패의 능력으로 부자가 된다." },
+        { id: "co2-organization", title: "이산화탄소 조직", badge: "직장 드라마", summary: "경력직이 새로운 조직에 합류한 뒤, 낯선 환경 속에서 겪게 되는 따돌림을 극복하며 자신만의 자리를 찾아가는 이야기." },
+        { id: "oubliette-watcher", title: "우블리에트의 파수꾼", badge: "감각 추리 미스터리", summary: "우연히 발견한 지하 창고에서 시각이 단절된 채, 청각만을 통해 사건을 해결해 나가는 형사의 이야기입니다." }
+      ],
+      certs: [
+        { id: "claude-code-in-action", title: "Claude Code in Action", badge: "Agentic AI", description: "Anthropic의 차세대 에이전틱 코딩 CLI 도구 Claude Code의 실무 워크플로우 및 자동화 개발 역량 인증" },
+        { id: "mcp-advanced", title: "Model Context Protocol: Advanced Topics", badge: "Advanced MCP", description: "Model Context Protocol의 고급 아키텍처, 서버-클라이언트 통신, 분산 컨텍스트 및 보안 통합 역량 인증" },
+        { id: "mcp-intro", title: "Introduction to Model Context Protocol", badge: "Core Protocol", description: "LLM과 외부 도구/데이터 소스를 표준 규격으로 연결하는 Model Context Protocol의 핵심 메커니즘 인증" },
+        { id: "ai-fluency-foundations", title: "AI Fluency: Framework & Foundations", badge: "Core Framework", description: "학계 전문가와 공동 설계한 4D AI Fluency 프레임워크 및 안전하고 윤리적인 AI 상호작용 역량 인증" },
+        { id: "teaching-ai-fluency", title: "Teaching AI Fluency", badge: "Pedagogy", description: "조직과 학습자에게 AI 역량(Fluency)을 체계적으로 전파하고 교육하기 위한 실전 교수법 인증" },
+        { id: "ai-fluency-educators", title: "AI Fluency for educators", badge: "Educator", description: "교육 현장에서의 책임감 있는 AI 협업 설계, 교육과정 통합 및 비판적 사고 유도 역량 인증" },
+        { id: "ai-fluency-students", title: "AI Fluency for students", badge: "Applied Learning", description: "학업 성취 및 커리어 설계를 위한 실용적인 AI 도구 활용 및 문제 해결 협업 역량 인증" }
+      ]
+    };
+
+    const META = {
+      apple: { cols: 4, colLabel: "Safe Area · 8pt / 720px", desc: "<strong>1. Apple HIG</strong> — 글래스 톤 유지 + Safe Area·Size Class 정돈.", tokens: ["8pt", "compact/regular", "Safe Area"] },
+      m3: { cols: 6, colLabel: "M3 · List-Detail / 4dp", desc: "<strong>2. Material Design 3</strong> — List-Detail 2분할 + Tonal Surface.", tokens: ["5단계 Size", "List-Detail", "4dp/8dp"] },
+      fluent: { cols: 12, colLabel: "Fluent 2 · 12 Columns", desc: "<strong>3. Fluent 2</strong> — 12컬럼 Reflow + 4px 간격 램프.", tokens: ["12col", "4px ramp", "SaaS 톤"] },
+      carbon: { cols: 16, colLabel: "Carbon · 16 Col 2x Grid", desc: "<strong>4. IBM Carbon</strong> — 16컬럼 2x Grid + 고밀도 Hairline 행.", tokens: ["16col 2x", "2px base", "0px radius"] },
+      atlassian: { cols: 12, colLabel: "Atlassian · 8px Tokens", desc: "<strong>5. Atlassian</strong> — 단일 8px 배수 토큰으로 전역 리듬 통일.", tokens: ["space.100~400", "Lozenge", "8px"] },
+      ant: { cols: 24, colLabel: "Ant Design · 24 Columns", desc: "<strong>6. Ant Design</strong> — Header/Sider/Content 셸 + KPI + 24컬럼.", tokens: ["24col", "Sider+KPI", "Admin/Portal"] }
+    };
+
+    const liveData = {
+      pillars: FALLBACK.pillars,
+      services: FALLBACK.services,
+      novels: FALLBACK.novels,
+      certs: FALLBACK.certs
+    };
+
+    const params = new URLSearchParams(location.search);
+    const state = {
+      sys: META[params.get("sys")] ? params.get("sys") : "apple",
+      cmp: META[params.get("cmp")] ? params.get("cmp") : "m3",
+      page: ["main", "services", "novels", "certs"].includes(params.get("page")) ? params.get("page") : "main",
+      vp: ["desktop", "tablet", "mobile"].includes(params.get("vp")) ? params.get("vp") : "desktop",
+      dark: params.get("theme") === "dark",
+      grid: params.get("grid") === "1",
+      compare: params.get("compare") === "1",
+      selectedIdx: 0
+    };
+
+    function syncUrl() {
+      try {
+        const q = new URLSearchParams({
+          sys: state.sys,
+          page: state.page,
+          vp: state.vp,
+          theme: state.dark ? "dark" : "light",
+          grid: state.grid ? "1" : "0",
+          compare: state.compare ? "1" : "0"
+        });
+        if (state.compare) q.set("cmp", state.cmp);
+        history.replaceState(null, "", "?" + q.toString());
+      } catch (_) {}
+    }
+
+    function getItems() {
+      if (state.page === "services") {
+        return liveData.services.map(s => ({
+          id: String(s.id).padStart(2, "0"),
+          title: s.title,
+          badge: s.categoryLabel || s.category,
+          desc: s.tagline || s.description
+        }));
+      }
+      if (state.page === "novels") {
+        return liveData.novels.map((n, i) => ({
+          id: String(i + 1).padStart(2, "0"),
+          title: n.title,
+          badge: n.badge || n.type,
+          desc: n.summary || n.description
+        }));
+      }
+      if (state.page === "certs") {
+        return liveData.certs.map((c, i) => ({
+          id: String(i + 1).padStart(2, "0"),
+          title: c.title,
+          badge: c.badge || c.issuer,
+          desc: c.description
+        }));
+      }
+      return liveData.pillars;
+    }
+
+    function renderGridOverlay(sys) {
+      const m = META[sys];
+      return `
+        <span class="grid-overlay-label">${m.colLabel}</span>
+        <div class="grid-overlay" style="grid-template-columns: repeat(${m.cols}, 1fr);">
+          ${Array.from({ length: m.cols }).map(() => '<div class="grid-overlay-col"></div>').join("")}
+        </div>
+      `;
+    }
+
+    function pageTitle() {
+      return {
+        main: "Dr. Brooks",
+        services: `Dr. Brooks Services (${liveData.services.length})`,
+        novels: `Novels (${liveData.novels.length})`,
+        certs: `Certifications (${liveData.certs.length})`
+      }[state.page];
+    }
+
+    function renderSystem(sys, items) {
+      const darkCls = state.dark ? "is-dark" : "";
+      const isMain = state.page === "main";
+      const t = pageTitle();
+      if (sys === "apple") {
+        return `
+          <div class="sample-canvas sys-apple ${darkCls}">
+            <div class="ap-nav">
+              <div class="ap-brand">${t}</div>
+              <span class="ap-pill">${state.dark ? "Dark Glass" : "Light Glass"}</span>
+            </div>
+            <div class="ap-container">
+              <span class="ap-safe-note">Safe Area · ${state.vp === "mobile" ? "compact" : "regular"} Size Class</span>
+              <div class="ap-hero">
+                <h1>${isMain ? "“Hello, I'm Dr. Brooks.”" : t}</h1>
+                <p>기획의 본질, 사용자의 관점, 인간의 한계에 대해 글과 소설, 웹 서비스를 만듭니다.</p>
+              </div>
+              <div class="${isMain ? "ap-stack" : "ap-grid-2"}">
+                ${items.map(it => `
+                  <article class="ap-card">
+                    <div class="ap-card-head">
+                      <h3>${it.title}</h3>
+                      <span class="ap-pill">${it.badge}</span>
+                    </div>
+                    <p>${it.desc}</p>
+                  </article>
+                `).join("")}
+              </div>
+            </div>
+          </div>`;
+      }
+      if (sys === "m3") {
+        const sel = items[state.selectedIdx] || items[0];
+        const chips = ["전체", "시장/시그널", "주식/차트", "AI/에이전트", "금융/외환", "라이프스타일"];
+        return `
+          <div class="sample-canvas sys-m3 ${darkCls}">
+            <div class="m3-topbar">
+              <div class="m3-brand">${t}</div>
+              <span class="s-tag" style="color:var(--m3-primary);">M3 · ${state.vp === "desktop" ? "List-Detail" : "Feed"}</span>
+            </div>
+            <div class="m3-chips">${chips.map((c, i) => `<span class="m3-chip ${i === 0 ? "active" : ""}">${c}</span>`).join("")}</div>
+            <div class="m3-body">
+              <div class="m3-list">
+                ${items.map((it, idx) => `
+                  <div class="m3-item ${idx === state.selectedIdx ? "selected" : ""}" data-select="${idx}">
+                    <h3>${it.title}</h3>
+                    <p>${it.badge} · ${it.desc}</p>
+                  </div>
+                `).join("")}
+              </div>
+              <aside class="m3-detail">
+                <span class="m3-badge">${sel.badge}</span>
+                <h2>${sel.title}</h2>
+                <p>${sel.desc}</p>
+                <span class="m3-fab">자세히 열기 →</span>
+              </aside>
+            </div>
+          </div>`;
+      }
+      if (sys === "fluent") {
+        return `
+          <div class="sample-canvas sys-fluent ${darkCls}">
+            <div class="fl-bar">
+              <div class="fl-brand"><span class="fl-dot"></span> ${t}</div>
+              <span class="s-tag" style="color:var(--fl-muted);">4px Ramp · 12-Col</span>
+            </div>
+            <div class="fl-grid">
+              <aside class="fl-aside">
+                <h1>${t}</h1>
+                <p>12컬럼 Reflow 구조로 요약(4col)과 콘텐츠(8col)를 배치해 긴 한글 제목도 안정적으로 줄바꿈됩니다.</p>
+                <div class="fl-stats">
+                  <div class="fl-stat"><strong>193</strong><span>에세이</span></div>
+                  <div class="fl-stat"><strong>${liveData.novels.length}</strong><span>소설</span></div>
+                  <div class="fl-stat"><strong>${liveData.services.length}</strong><span>서비스</span></div>
+                  <div class="fl-stat"><strong>${liveData.certs.length}</strong><span>자격증</span></div>
+                </div>
+              </aside>
+              <section class="fl-main">
+                ${items.map(it => `
+                  <article class="fl-card">
+                    <span class="fl-card-tag">${it.badge}</span>
+                    <h3>${it.title}</h3>
+                    <p>${it.desc}</p>
+                  </article>
+                `).join("")}
+              </section>
+            </div>
+          </div>`;
+      }
+      if (sys === "carbon") {
+        return `
+          <div class="sample-canvas sys-carbon ${darkCls}">
+            <div class="cb-header">
+              <strong>Dr. Brooks / ${t}</strong>
+              <span style="color:#a8a8a8;">2x Grid · 16 Col</span>
+            </div>
+            <div class="cb-wrap">
+              <div class="cb-hero">
+                <div class="cb-hero-label">INDEX // 2026</div>
+                <div class="cb-hero-body">
+                  <h1>${t}</h1>
+                  <p>2px 기반 토큰과 선명한 Hairline 행 구조로 ${items.length}개 항목을 고밀도로 스캔.</p>
+                </div>
+              </div>
+              ${items.map(it => `
+                <div class="cb-row">
+                  <div class="cb-col-meta"><span class="cb-idx">${it.id} / ${it.badge}</span><strong>${it.title}</strong></div>
+                  <div class="cb-col-main">${it.desc}</div>
+                  <div class="cb-col-act">열기 →</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>`;
+      }
+      if (sys === "atlassian") {
+        return `
+          <div class="sample-canvas sys-atlassian ${darkCls}">
+            <div class="at-nav">
+              <strong>${t}</strong>
+              <span class="s-tag" style="color:var(--at-blue);">space.100 ~ space.400</span>
+            </div>
+            <div class="at-wrap">
+              <div class="at-banner">
+                <div>
+                  <h1>${t}</h1>
+                  <p>루트 블로그와 /services/를 단일 8px 배수 토큰으로 통합한 레이아웃.</p>
+                </div>
+                <span class="at-lozenge">${items.length} ITEMS</span>
+              </div>
+              <div class="at-grid">
+                ${items.map(it => `
+                  <article class="at-card">
+                    <div>
+                      <span class="at-lozenge">${it.badge}</span>
+                      <h3>${it.title}</h3>
+                      <p>${it.desc}</p>
+                    </div>
+                    <div class="at-token-foot">padding: space.300 · gap: space.200</div>
+                  </article>
+                `).join("")}
+              </div>
+            </div>
+          </div>`;
+      }
+      const menus = [
+        { label: "전체 서비스", count: liveData.services.length },
+        { label: "소설 아카이브", count: liveData.novels.length },
+        { label: "공인 자격증", count: liveData.certs.length },
+        { label: "브런치 에세이", count: 193 }
+      ];
+      return `
+        <div class="sample-canvas sys-ant ${darkCls}">
+          <div class="an-shell">
+            <div class="an-header">
+              <span>${t}</span>
+              <span style="font-size:11.5px; color:#91caff;">24-Col · Header/Sider/Content</span>
+            </div>
+            <div class="an-middle">
+              <aside class="an-sider">
+                ${menus.map((m, i) => `<div class="an-menu-item ${i === 0 ? "active" : ""}"><span>${m.label}</span><span>${m.count}</span></div>`).join("")}
+              </aside>
+              <main class="an-content">
+                <div class="an-kpi-row">
+                  <div class="an-kpi"><span>에세이</span><strong>193</strong></div>
+                  <div class="an-kpi"><span>소설</span><strong>${liveData.novels.length}</strong></div>
+                  <div class="an-kpi"><span>웹 서비스</span><strong>${liveData.services.length}</strong></div>
+                  <div class="an-kpi"><span>자격증</span><strong>${liveData.certs.length}</strong></div>
+                </div>
+                <div class="an-grid">
+                  ${items.map(it => `
+                    <article class="an-card">
+                      <div style="font-size:10.5px; color:var(--an-primary); font-weight:600; margin-bottom:4px;">${it.badge}</div>
+                      <h3>${it.title}</h3>
+                      <p>${it.desc}</p>
+                    </article>
+                  `).join("")}
+                </div>
+              </main>
+            </div>
+            <div class="an-footer">© 2026 Dr. Brooks Kim · Ant Design Layout</div>
+          </div>
+        </div>`;
+    }
+
+    function renderPane(sys, items) {
+      const m = META[sys];
+      const gridCls = state.grid ? "show-grid" : "";
+      return `
+        <section class="wb-pane">
+          <div class="wb-pane-meta">
+            <div class="wb-meta-text">${m.desc}</div>
+            <div class="wb-token-badges">${m.tokens.map(t => `<span class="wb-token">${t}</span>`).join("")}</div>
+          </div>
+          <div class="wb-frame vp-${state.vp} ${gridCls}">
+            ${renderGridOverlay(sys)}
+            ${renderSystem(sys, items)}
+          </div>
+        </section>`;
+    }
+
+    function render() {
+      const items = getItems();
+      if (state.selectedIdx >= items.length) state.selectedIdx = 0;
+
+      const stage = document.getElementById("stageGrid");
+      stage.classList.toggle("is-compare", state.compare);
+      stage.innerHTML = state.compare
+        ? renderPane(state.sys, items) + renderPane(state.cmp, items)
+        : renderPane(state.sys, items);
+
+      // sync UI controls
+      document.querySelectorAll("#systemTabs .wb-tab").forEach(b => b.classList.toggle("active", b.dataset.sys === state.sys));
+      document.querySelectorAll("#pageToggle button").forEach(b => b.classList.toggle("active", b.dataset.page === state.page));
+      document.querySelectorAll("#vpToggle button").forEach(b => b.classList.toggle("active", b.dataset.vp === state.vp));
+      document.getElementById("themeBtn").classList.toggle("active", state.dark);
+      document.getElementById("themeBtn").textContent = state.dark ? "🌙 Dark" : "☀️ Light";
+      document.getElementById("gridBtn").classList.toggle("active", state.grid);
+      document.getElementById("compareBtn").classList.toggle("active", state.compare);
+      document.getElementById("comparePick").classList.toggle("show", state.compare);
+      document.getElementById("compareSelect").value = state.cmp;
+
+      stage.querySelectorAll("[data-select]").forEach(el => {
+        el.addEventListener("click", () => {
+          state.selectedIdx = Number(el.dataset.select);
+          render();
+        });
+      });
+      syncUrl();
+    }
+
+    async function tryLoadLiveData() {
+      try {
+        const [srvRes, novRes, certRes] = await Promise.all([
+          fetch("../services/services.json"),
+          fetch("../src/data/novels.json"),
+          fetch("../src/data/certifications.json")
+        ]);
+        if (!srvRes.ok || !novRes.ok || !certRes.ok) throw new Error("fetch failed");
+        liveData.services = await srvRes.json();
+        liveData.novels = await novRes.json();
+        liveData.certs = await certRes.json();
+        const pill = document.getElementById("dataStatus");
+        pill.textContent = "Live JSON 연동";
+        pill.classList.remove("fallback");
+        render();
+      } catch (_) {
+        // file:// 환경에서는 내장 스냅샷을 유지
+      }
+    }
+
+    document.getElementById("systemTabs").addEventListener("click", e => {
+      const btn = e.target.closest("[data-sys]");
+      if (!btn) return;
+      state.sys = btn.dataset.sys;
+      render();
+    });
+    document.getElementById("pageToggle").addEventListener("click", e => {
+      const btn = e.target.closest("[data-page]");
+      if (!btn) return;
+      state.page = btn.dataset.page;
+      state.selectedIdx = 0;
+      render();
+    });
+    document.getElementById("vpToggle").addEventListener("click", e => {
+      const btn = e.target.closest("[data-vp]");
+      if (!btn) return;
+      state.vp = btn.dataset.vp;
+      render();
+    });
+    document.getElementById("themeBtn").addEventListener("click", () => { state.dark = !state.dark; render(); });
+    document.getElementById("gridBtn").addEventListener("click", () => { state.grid = !state.grid; render(); });
+    document.getElementById("compareBtn").addEventListener("click", () => { state.compare = !state.compare; render(); });
+    document.getElementById("compareSelect").addEventListener("change", e => { state.cmp = e.target.value; render(); });
+
+    render();
+    tryLoadLiveData();
+  </script>
+</body>
+</html>
