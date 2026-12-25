@@ -44,7 +44,7 @@ const checks = [
   { name: 'All 4 timeline tiles have uniform card surface, border, and elevation styling', pass: css.includes('.timeline-item') && css.includes('background-color: var(--surface)') && css.includes('border: 1px solid var(--border-light)') && html.includes('<h2 class="timeline-title">Certifications</h2>') },
   { name: 'Top-right nav brunch link cleanly removed', pass: !html.includes('class="nav-link-btn"') && !html.includes('브런치 가기 &rarr;') },
   { name: 'Essays on the Essence links directly to Brunch', pass: html.includes('href="https://brunch.co.kr/@drbrooks"') && html.includes('data-pillar="essays"') },
-  { name: 'Web Services links directly to Dr. Brooks Services', pass: html.includes('href="./services/"') && html.includes('data-pillar="services"') },
+  { name: 'Web Services links directly to Dr. Brooks Services', pass: html.includes('href="https://drbrookskim.github.io/drbrooksservices/"') && html.includes('data-pillar="services"') },
   { name: '7 Anthropic & MCP Certifications registered with Skilljar URLs', pass: certifications.length === 7 && certifications.every(c => c.url.startsWith('https://verify.skilljar.com/c/')) && js.includes('https://verify.skilljar.com/c/') },
   { name: 'Drag-to-show English popup completely removed', pass: !js.includes('SelectionTranslator') && !css.includes('.translation-tooltip') && !html.includes('드래그 시 영어 버전') },
   { name: 'LinkedIn links cleanly removed from profile, html, and js', pass: !profile.links.linkedin && !html.includes('linkedin.com') && !js.includes('linkedin.com') }

@@ -16,7 +16,7 @@ const INITIAL_DATA = {
     bio: "복잡한 비즈니스와 기술 환경 속에서 본질적인 가치를 발굴하는 12년차 제품기획자이자, 인간의 내면과 결핍을 탐구하는 이야기 작가, 그리고 유용한 도구를 직접 만들어 배포하는 웹 서비스 빌더입니다.",
     links: {
       brunch: "https://brunch.co.kr/@drbrooks",
-      services: "https://drbrooks.pages.dev/services/",
+      services: "https://drbrookskim.github.io/drbrooksservices/",
       tistory: "https://drbrooks.tistory.com/",
       twitter: "https://x.com/drbrookskim"
     },
@@ -95,7 +95,7 @@ const INITIAL_DATA = {
       description: "복잡한 데이터와 금융/AI 모델을 직관적인 UI로 재해석하여, 사용자가 능동적으로 인사이트를 도출할 수 있도록 돕는 지능형 웹 애플리케이션 플랫폼입니다.",
       category: "Interactive Portal",
       badge: "대표 서비스 포털",
-      url: "https://drbrooks.pages.dev/services/",
+      url: "https://drbrookskim.github.io/drbrooksservices/",
       features: [
         "금융 데이터 및 투자 시나리오 분석 도구",
         "AI 모델 기반 인텔리전스 및 추론 어시스턴트",
@@ -104,7 +104,7 @@ const INITIAL_DATA = {
       ],
       techStack: ["Autonomous Web Architecture", "Cloudflare Pages", "Vanilla JS", "Tailwind CSS", "Interactive Canvas/Charts"],
       links: {
-        live: "https://drbrooks.pages.dev/services/",
+        live: "https://drbrookskim.github.io/drbrooksservices/",
         about: "https://drbrooks.pages.dev/services/about.html"
       }
     },
@@ -115,7 +115,7 @@ const INITIAL_DATA = {
       description: "12년차 기획자의 사용자 경험 설계가 투영된 금융 데이터 분석 툴킷. 인간의 인지적 편향을 보완하고 데이터에 기반한 합리적 판단을 유도합니다.",
       category: "Fintech & Data",
       badge: "투자 인텔리전스",
-      url: "https://drbrooks.pages.dev/services/",
+      url: "https://drbrookskim.github.io/drbrooksservices/",
       features: ["포트폴리오 스트레스 테스트", "수익률 다각도 시각화", "투자 가설 검증 샌드박스"],
       techStack: ["Interactive Visualization", "Real-time Metrics", "Web Worker"],
       links: {
@@ -129,7 +129,7 @@ const INITIAL_DATA = {
       description: "기획의 본질에 집중할 수 있도록 반복 작업을 자동화하고, 사고의 확장을 돕는 인터랙티브 워크스페이스 유틸리티 모음입니다.",
       category: "AI & Productivity",
       badge: "생산성 도구",
-      url: "https://drbrooks.pages.dev/services/",
+      url: "https://drbrookskim.github.io/drbrooksservices/",
       features: ["텍스트 및 아이디어 구조화", "빠른 프로토타이핑 워크플로우", "인터페이스 테스트 툴킷"],
       techStack: ["Modern Web APIs", "Markdown Engine", "Local Persistence"],
       links: {
@@ -449,7 +449,7 @@ class BlogApp {
   handleInitialHash() {
     const hash = window.location.hash.replace("#", "");
     if (hash === "services") {
-      window.location.href = "./services/";
+      window.location.href = "https://drbrookskim.github.io/drbrooksservices/";
     } else if (["essays", "novels", "certifications"].includes(hash)) {
       this.openModal(hash, false);
     }
@@ -579,8 +579,8 @@ class BlogApp {
           생각에만 머물지 않고 실제로 작동하는 프로덕트를 만듭니다. Cloudflare Pages 기반의 13개 인터랙티브 웹 서비스 쇼케이스 포털을 탐색해 보세요.
         </p>
         <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
-          <a href="services/" target="_blank" rel="noopener noreferrer" class="btn-primary-sm">
-            Dr. Brooks Services 허브 포털 열기 (/services/) &rarr;
+          <a href="https://drbrookskim.github.io/drbrooksservices/" target="_blank" rel="noopener noreferrer" class="btn-primary-sm">
+            Dr. Brooks Services 허브 포털 열기 &rarr;
           </a>
           <a href="about.html" target="_blank" rel="noopener noreferrer" class="btn-primary-sm" style="background-color: var(--surface-alt); color: var(--text-primary); border: 1px solid var(--border-subtle);">
             3D 아키텍처 상세 보기 (/about.html) &rarr;
