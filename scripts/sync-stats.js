@@ -65,6 +65,37 @@ async function fetchBrunchArticleCount(fallback) {
   }
 }
 
+function extractMunpiaId(url) {
+  if (!url) return null;
+  const m = url.match(/novelId=(\d+)/) || url.match(/novel\/detail\/(\d+)/) || url.match(/munpia\.com\/(\d+)/);
+  return m ? m[1] : null;
+}
+
+async function fetchMunpiaCover(novel) {
+  const novelId = extractMunpiaId(novel.url);
+  if (!novelId) return novel.cover;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    const res = await fetch(`https://novel.munpia.com/${novelId}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      redirect: 'follow',
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return novel.cover;
+    const html = await res.text();
+    const match = html.match(/og:image["'][^>]*content=["']([^"']+)["']/i);
+    if (match && match[1] && match[1].includes('munpia.com/v2/files/')) {
+      return match[1];
+    }
+    return novel.cover;
+  } catch (err) {
+    console.warn(`[warn] Munpia cover fetch failed for ${novel.id} (${err.message}); keeping existing cover`);
+    return novel.cover;
+  }
+}
+
 function updateStatFallback(html, key, value) {
   const re = new RegExp(`(data-stat="${key}">)(\\d+)(<\\/strong>)`);
   return html.replace(re, `$1${value}$3`);
@@ -110,6 +141,23 @@ async function main() {
     fs.writeFileSync(INDEX_PATH, nextHtml, 'utf-8');
     console.log('[updated] index.html fallback stats');
     changed = true;
+  }
+
+  if (Array.isArray(novels)) {
+    let novelsChanged = false;
+    for (const novel of novels) {
+      const nextCover = await fetchMunpiaCover(novel);
+      if (nextCover && nextCover !== novel.cover) {
+        console.log(`[updated cover] ${novel.id}: ${novel.cover} -> ${nextCover}`);
+        novel.cover = nextCover;
+        novelsChanged = true;
+      }
+    }
+    if (novelsChanged) {
+      fs.writeFileSync(NOVELS_PATH, JSON.stringify(novels, null, 2) + '\n', 'utf-8');
+      console.log('[updated] src/data/novels.json');
+      changed = true;
+    }
   }
 
   console.log('[summary]', { brunchArticles, publishedNovels, servicesCount, certifications, changed });
