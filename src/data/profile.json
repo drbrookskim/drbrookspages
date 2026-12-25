@@ -17,7 +17,15 @@
     "brunchArticles": 193,
     "publishedNovels": 4,
     "certifications": 7,
-    "servicesBuilt": "Interactive Suite"
+    "servicesBuilt": "Interactive Suite",
+    "servicesCount": 13
   },
-  "keywords": ["기획의 본질", "사용자 관점", "인간의 한계", "현대소설", "SF/미스터리", "인텔리전스 웹"]
+  "keywords": [
+    "기획의 본질",
+    "사용자 관점",
+    "인간의 한계",
+    "현대소설",
+    "SF/미스터리",
+    "인텔리전스 웹"
+  ]
 }

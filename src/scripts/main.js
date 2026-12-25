@@ -279,10 +279,12 @@ const INITIAL_DATA = {
 class BlogApp {
   constructor() {
     this.data = INITIAL_DATA;
+    this.servicesCount = 13;
     this.currentModal = null;
     this.initTheme();
     this.initElements();
     this.bindEvents();
+    this.updateStats();
     this.loadData();
     this.handleInitialHash();
   }
@@ -407,10 +409,11 @@ class BlogApp {
 
   async loadData() {
     try {
-      const [profileRes, novelsRes, servicesRes, articlesRes, certsRes] = await Promise.all([
+      const [profileRes, novelsRes, servicesRes, hubServicesRes, articlesRes, certsRes] = await Promise.all([
         fetch("src/data/profile.json").then(r => r.ok ? r.json() : null),
         fetch("src/data/novels.json").then(r => r.ok ? r.json() : null),
         fetch("src/data/services.json").then(r => r.ok ? r.json() : null),
+        fetch("services/services.json").then(r => r.ok ? r.json() : null),
         fetch("src/data/articles.json").then(r => r.ok ? r.json() : null),
         fetch("src/data/certifications.json").then(r => r.ok ? r.json() : null)
       ]);
@@ -418,11 +421,37 @@ class BlogApp {
       if (profileRes) this.data.profile = profileRes;
       if (novelsRes) this.data.novels = novelsRes;
       if (servicesRes) this.data.services = servicesRes;
+      if (Array.isArray(hubServicesRes)) this.servicesCount = hubServicesRes.length;
       if (articlesRes) this.data.articles = articlesRes;
       if (certsRes) this.data.certifications = certsRes;
     } catch (e) {
       console.log("Using embedded dataset (local environment)");
+    } finally {
+      this.updateStats();
     }
+  }
+
+  getStats() {
+    const brunchArticles = this.data.profile?.stats?.brunchArticles ?? 193;
+    const publishedNovels = Array.isArray(this.data.novels) ? this.data.novels.length : 4;
+    const services = typeof this.servicesCount === "number" ? this.servicesCount : 13;
+    const certifications = Array.isArray(this.data.certifications) ? this.data.certifications.length : 7;
+    return { brunchArticles, publishedNovels, services, certifications };
+  }
+
+  updateStats() {
+    const stats = this.getStats();
+    const map = {
+      essays: stats.brunchArticles,
+      novels: stats.publishedNovels,
+      services: stats.services,
+      certifications: stats.certifications
+    };
+    Object.entries(map).forEach(([key, value]) => {
+      document.querySelectorAll(`[data-stat="${key}"]`).forEach(el => {
+        el.textContent = String(value);
+      });
+    });
   }
 
   handleInitialHash() {
@@ -500,6 +529,7 @@ class BlogApp {
   }
 
   renderEssaysModal() {
+    const { brunchArticles } = this.getStats();
     return `
       <div class="modal-banner">
         <p class="modal-banner-desc">
@@ -510,7 +540,7 @@ class BlogApp {
         <a href="https://brunch.co.kr/@drbrooks" target="_blank" rel="noopener noreferrer" class="essay-choice-card" role="listitem">
           <div class="essay-choice-top">
             <span class="essay-choice-idx">01</span>
-            <span class="essay-choice-badge">193편 연재</span>
+            <span class="essay-choice-badge">${brunchArticles}편 연재</span>
           </div>
           <h4 class="essay-choice-title">브런치 (Brunch)</h4>
           <p class="essay-choice-desc">12년차 제품기획자의 시각으로 기록한 기획의 본질, 조직, 사용자 경험에 관한 에세이 모음입니다.</p>
@@ -540,7 +570,7 @@ class BlogApp {
     return `
       <div class="modal-banner">
         <p class="modal-banner-desc">
-          인간의 한계와 감각, 조직의 역학, 기술 사회를 탐구한 문학 작품입니다. 장편 2작품, 단편 2작품(총 4작품)을 문피아에서 열람하실 수 있습니다.
+          인간의 한계와 감각, 조직의 역학, 기술 사회를 탐구한 문학 작품입니다. 총 ${novels.length}작품을 문피아에서 열람하실 수 있습니다.
         </p>
       </div>
       <div class="modal-card-list">
