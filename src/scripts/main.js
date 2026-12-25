@@ -290,16 +290,8 @@ class BlogApp {
   }
 
   initTheme() {
-    const savedTheme = localStorage.getItem("drbrooks-theme");
     const manualTheme = localStorage.getItem("drbrooks-theme-manual");
-
-    // Determine Day vs Night from current local time (06:00 ~ 18:30 is day)
-    const now = new Date();
-    const hours = now.getHours() + now.getMinutes() / 60;
-    const isDay = hours >= 6 && hours < 18.5;
-    const dayNightTheme = isDay ? "light" : "dark";
-
-    const initialTheme = manualTheme || dayNightTheme || savedTheme || "light";
+    const initialTheme = manualTheme || "light";
 
     document.documentElement.setAttribute("data-theme", initialTheme);
     this.updateThemeToggleIcon(initialTheme);
@@ -1184,12 +1176,13 @@ class WeatherSkyManager {
     root.setAttribute("data-is-day", isDay ? "true" : "false");
     root.setAttribute("data-sky-phase", skyPhase);
 
-    // Synchronize Light/Dark theme according to Day/Night
+    // Preserve light default unless user manually toggled theme
+    const preferredTheme = localStorage.getItem("drbrooks-theme-manual") || "light";
     if (window.blogApp) {
-      window.blogApp.setTheme(theme, false);
+      window.blogApp.setTheme(preferredTheme, false);
     } else {
-      root.setAttribute("data-theme", theme);
-      localStorage.setItem("drbrooks-theme", theme);
+      root.setAttribute("data-theme", preferredTheme);
+      localStorage.setItem("drbrooks-theme", preferredTheme);
     }
 
     // Update Nav Action Button UI
