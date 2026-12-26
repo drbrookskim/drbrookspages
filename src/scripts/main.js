@@ -279,7 +279,7 @@ const INITIAL_DATA = {
 class BlogApp {
   constructor() {
     this.data = INITIAL_DATA;
-    this.servicesCount = 13;
+    this.servicesCount = 14;
     this.currentModal = null;
     this.initTheme();
     this.initElements();
@@ -426,7 +426,7 @@ class BlogApp {
   getStats() {
     const brunchArticles = this.data.profile?.stats?.brunchArticles ?? 193;
     const publishedNovels = Array.isArray(this.data.novels) ? this.data.novels.length : 4;
-    const services = typeof this.servicesCount === "number" ? this.servicesCount : 13;
+    const services = typeof this.servicesCount === "number" ? this.servicesCount : 14;
     const certifications = Array.isArray(this.data.certifications) ? this.data.certifications.length : 7;
     return { brunchArticles, publishedNovels, services, certifications };
   }

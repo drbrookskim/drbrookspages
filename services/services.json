@@ -1,5 +1,44 @@
 [
   {
+    "id": 14,
+    "slug": "beanvoyage",
+    "title": "CoBTS (BeanVoyage)",
+    "titleEn": "CoBTS — Coffee Bean Tracking Service",
+    "tagline": "원산지 매칭 · 생두 가공 · 로스팅 · 구매처 통합 스페셜티 커피 보드",
+    "taglineEn": "Specialty Coffee Origin Matching, Roasting & Dossier Board",
+    "description": "맛의 키워드와 4대 향미 다이얼(산미·단맛·바디·고소함)로 15개 스페셜티 원산지와 블렌드 비율을 조합하고, 생두 가공 공정·8단계 로스팅 열분해·맞춤 구매처·공식 원두 감정서(Dossier)까지 한 장의 인터랙티브 보드에서 탐색하는 서비스입니다.",
+    "url": "https://drbrookskim.github.io/beanvoyage/",
+    "domain": "drbrookskim.github.io",
+    "category": "lifestyle",
+    "categoryLabel": "스페셜티 커피 & 큐레이션",
+    "categoryEn": "Specialty Coffee & Curation",
+    "tags": [
+      "Specialty Coffee",
+      "Blend Studio",
+      "Sensory Matching",
+      "Roasting",
+      "Dossier"
+    ],
+    "techStack": [
+      "Vanilla JS",
+      "Interactive SVG",
+      "Canvas 3D",
+      "Paperlogy UI",
+      "GitHub Pages"
+    ],
+    "highlights": [
+      "4대 향미 다이얼(산미·단맛·바디·고소함) 기반 15개 원산지 실시간 매칭",
+      "최대 4종 원두 드래그·비율 조합 블렌드 스튜디오 & 총량 계산기",
+      "생두 가공·8단계 로스팅 열분해 시뮬레이션 및 인쇄용 공식 감정서(Dossier)"
+    ],
+    "themeColor": "#F25533",
+    "gradient": "linear-gradient(135deg, #f25533 0%, #c2410c 100%)",
+    "icon": "fa-solid fa-mug-hot",
+    "badge": "Release #14",
+    "order": 14,
+    "year": "2026"
+  },
+  {
     "id": 13,
     "slug": "epochwave",
     "title": "EpochWave",
@@ -12,8 +51,20 @@
     "category": "market",
     "categoryLabel": "역사 & 시장 파동",
     "categoryEn": "History & Market Waves",
-    "tags": ["History & Market", "70-Year Timeline", "4 Major Indices", "Cloudflare Pages", "Back to the Future"],
-    "techStack": ["Cloudflare Pages", "Cloudflare Workers", "Retro Futurism UI", "Interactive Canvas Chart", "Time Circuits"],
+    "tags": [
+      "History & Market",
+      "70-Year Timeline",
+      "4 Major Indices",
+      "Cloudflare Pages",
+      "Back to the Future"
+    ],
+    "techStack": [
+      "Cloudflare Pages",
+      "Cloudflare Workers",
+      "Retro Futurism UI",
+      "Interactive Canvas Chart",
+      "Time Circuits"
+    ],
     "highlights": [
       "1955~2026년 70년 한국사·세계사 48대 사건과 증시 맥락 연결",
       "코스피 · 코스닥 · 나스닥 · 다우 4대 증시 공식 시계열 데이터",
@@ -39,8 +90,18 @@
     "category": "market",
     "categoryLabel": "산업 리포트 아카이브",
     "categoryEn": "Signal Intelligence",
-    "tags": ["Industry Report", "Value Chain", "Signal Archive", "Cloudflare Pages"],
-    "techStack": ["Cloudflare Pages", "GitHub API Sync", "HTML Signal Viewer", "Security PIN"],
+    "tags": [
+      "Industry Report",
+      "Value Chain",
+      "Signal Archive",
+      "Cloudflare Pages"
+    ],
+    "techStack": [
+      "Cloudflare Pages",
+      "GitHub API Sync",
+      "HTML Signal Viewer",
+      "Security PIN"
+    ],
     "highlights": [
       "Cloudflare Pages 기반 글로벌 엣지 초고속 배포",
       "보안 PIN 기반 GitHub 리포지토리 자동 동기화",
@@ -66,8 +127,19 @@
     "category": "trading",
     "categoryLabel": "전략 시뮬레이션",
     "categoryEn": "Trading Strategy",
-    "tags": ["Trading Strategy", "Backtesting", "Buy the Dip", "Simulation", "Chart.js"],
-    "techStack": ["Chart.js", "Chart.js Zoom/Annotation", "FontAwesome 6", "IBM Plex Mono"],
+    "tags": [
+      "Trading Strategy",
+      "Backtesting",
+      "Buy the Dip",
+      "Simulation",
+      "Chart.js"
+    ],
+    "techStack": [
+      "Chart.js",
+      "Chart.js Zoom/Annotation",
+      "FontAwesome 6",
+      "IBM Plex Mono"
+    ],
     "highlights": [
       "트레일링 스탑 · 타임컷 · 손익비 복합 매도 시뮬레이션",
       "인터랙티브 차트 줌/팬 및 전략 진입점 시각화",
@@ -93,8 +165,19 @@
     "category": "stock",
     "categoryLabel": "차트 기술적 분석",
     "categoryEn": "Technical Analysis",
-    "tags": ["Technical Analysis", "Candle Chart", "KR/US Stock", "Next.js", "Vercel"],
-    "techStack": ["Next.js 14", "Vercel", "Turbopack", "Canvas Chart Engine"],
+    "tags": [
+      "Technical Analysis",
+      "Candle Chart",
+      "KR/US Stock",
+      "Next.js",
+      "Vercel"
+    ],
+    "techStack": [
+      "Next.js 14",
+      "Vercel",
+      "Turbopack",
+      "Canvas Chart Engine"
+    ],
     "highlights": [
       "KR(국내) 및 US(해외) 시장 원클릭 통합 검색",
       "캔들 차트 기반 지표 및 패턴 오버레이 분석",
@@ -120,8 +203,19 @@
     "category": "ai",
     "categoryLabel": "에이전트 스킬 & 툴킷",
     "categoryEn": "AI Agents & Prompts",
-    "tags": ["AI Skills", "Agent Hub", "Prompt Toolkit", "Dashboard", "JSZip"],
-    "techStack": ["JSZip", "Space Grotesk", "Starbucks UI Tokens", "Vanilla JS"],
+    "tags": [
+      "AI Skills",
+      "Agent Hub",
+      "Prompt Toolkit",
+      "Dashboard",
+      "JSZip"
+    ],
+    "techStack": [
+      "JSZip",
+      "Space Grotesk",
+      "Starbucks UI Tokens",
+      "Vanilla JS"
+    ],
     "highlights": [
       "원클릭 스킬 ZIP 아카이브 자동 생성 및 다운로드",
       "카테고리별 에이전트 스킬 카드 갤러리",
@@ -147,8 +241,19 @@
     "category": "developer",
     "categoryLabel": "개발자 툴 & 북마크",
     "categoryEn": "Developer & Tool",
-    "tags": ["Bookmark", "GitHub", "Feed", "PWA", "Supabase"],
-    "techStack": ["PWA", "Supabase JS", "Tabler Icons", "JetBrains Mono"],
+    "tags": [
+      "Bookmark",
+      "GitHub",
+      "Feed",
+      "PWA",
+      "Supabase"
+    ],
+    "techStack": [
+      "PWA",
+      "Supabase JS",
+      "Tabler Icons",
+      "JetBrains Mono"
+    ],
     "highlights": [
       "오프라인 캐싱 및 설치형 웹앱(PWA) 지원",
       "Supabase 실시간 클라우드 북마크 동기화",
@@ -174,8 +279,18 @@
     "category": "productivity",
     "categoryLabel": "기획 & 생산성",
     "categoryEn": "Productivity & Planning",
-    "tags": ["Product Planning", "Workspace", "Autonomous", "Design System"],
-    "techStack": ["Starbucks Design System", "Marked.js", "CSS Grid", "FontAwesome"],
+    "tags": [
+      "Product Planning",
+      "Workspace",
+      "Autonomous",
+      "Design System"
+    ],
+    "techStack": [
+      "Starbucks Design System",
+      "Marked.js",
+      "CSS Grid",
+      "FontAwesome"
+    ],
     "highlights": [
       "스타벅스 공식 하우스 그린 디자인 시스템 적용",
       "다차원 제품 기획 및 요구사항 명세 캔버스",
@@ -201,8 +316,19 @@
     "category": "ai",
     "categoryLabel": "AI 뉴스 & 검색",
     "categoryEn": "AI & Search",
-    "tags": ["AI News", "Real-time", "Stock Briefing", "Search", "i18n"],
-    "techStack": ["Vite", "ES Modules", "AI Integration", "i18n Multi-language"],
+    "tags": [
+      "AI News",
+      "Real-time",
+      "Stock Briefing",
+      "Search",
+      "i18n"
+    ],
+    "techStack": [
+      "Vite",
+      "ES Modules",
+      "AI Integration",
+      "i18n Multi-language"
+    ],
     "highlights": [
       "AI 기반 실시간 핵심 뉴스 요약 브리핑",
       "KO / EN 다국어 즉각 스위칭 지원",
@@ -228,8 +354,19 @@
     "category": "knowledge",
     "categoryLabel": "지식 그래프 & 아카이브",
     "categoryEn": "Knowledge Graph",
-    "tags": ["Knowledge Graph", "Brunch Sync", "Archive", "Obsidian Style", "Vis.js"],
-    "techStack": ["Vis.js Network", "Marked.js", "Canvas Particles", "FontAwesome"],
+    "tags": [
+      "Knowledge Graph",
+      "Brunch Sync",
+      "Archive",
+      "Obsidian Style",
+      "Vis.js"
+    ],
+    "techStack": [
+      "Vis.js Network",
+      "Marked.js",
+      "Canvas Particles",
+      "FontAwesome"
+    ],
     "highlights": [
       "Obsidian 스타일 인터랙티브 3D 지식 그래프",
       "브런치 새 글 실시간 알림 및 동기화 수집 배너",
@@ -255,8 +392,18 @@
     "category": "stock",
     "categoryLabel": "주식 심층 분석",
     "categoryEn": "Stock Analysis",
-    "tags": ["Stock Analysis", "4-Layer Intelligence", "Next.js", "Deep Dive"],
-    "techStack": ["Next.js", "Turbopack", "Tailwind CSS", "Google Fonts"],
+    "tags": [
+      "Stock Analysis",
+      "4-Layer Intelligence",
+      "Next.js",
+      "Deep Dive"
+    ],
+    "techStack": [
+      "Next.js",
+      "Turbopack",
+      "Tailwind CSS",
+      "Google Fonts"
+    ],
     "highlights": [
       "4-Layer 계층형 주식 분석 모델",
       "펀더멘털 및 경제적 해자 정밀 진단",
@@ -282,8 +429,19 @@
     "category": "market",
     "categoryLabel": "시장 인텔리전스",
     "categoryEn": "Market Intelligence",
-    "tags": ["Stock", "Signal", "Market Intelligence", "Dashboard", "D3.js"],
-    "techStack": ["Supabase", "Chart.js", "D3.js", "Space Grotesk"],
+    "tags": [
+      "Stock",
+      "Signal",
+      "Market Intelligence",
+      "Dashboard",
+      "D3.js"
+    ],
+    "techStack": [
+      "Supabase",
+      "Chart.js",
+      "D3.js",
+      "Space Grotesk"
+    ],
     "highlights": [
       "실시간 시장 핵심 수급 시그널 수집",
       "D3 기반 인터랙티브 데이터 시각화",
@@ -309,8 +467,19 @@
     "category": "lifestyle",
     "categoryLabel": "라이프스타일 & AI",
     "categoryEn": "Lifestyle & Curation",
-    "tags": ["Lifestyle", "Curation", "MBTI", "Spirits", "Recommendation"],
-    "techStack": ["React 18", "Tailwind CSS", "Babel", "Lucide Icons"],
+    "tags": [
+      "Lifestyle",
+      "Curation",
+      "MBTI",
+      "Spirits",
+      "Recommendation"
+    ],
+    "techStack": [
+      "React 18",
+      "Tailwind CSS",
+      "Babel",
+      "Lucide Icons"
+    ],
     "highlights": [
       "MBTI + 당일 감정 상태 결합 매칭 알고리즘",
       "33종 엄선 위스키 스펙트럼 및 풍미 프로파일",
@@ -336,8 +505,19 @@
     "category": "finance",
     "categoryLabel": "금융 & 통화",
     "categoryEn": "Finance & Currency",
-    "tags": ["Finance", "Currency", "PWA", "Real-time", "Calculator"],
-    "techStack": ["JavaScript", "Chart.js", "PWA", "HTML5/CSS3"],
+    "tags": [
+      "Finance",
+      "Currency",
+      "PWA",
+      "Real-time",
+      "Calculator"
+    ],
+    "techStack": [
+      "JavaScript",
+      "Chart.js",
+      "PWA",
+      "HTML5/CSS3"
+    ],
     "highlights": [
       "실시간 주요 통화 교차 환율 연동",
       "사칙연산 지원 커스텀 키패드 내장",

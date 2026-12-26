@@ -101,11 +101,46 @@ function updateStatFallback(html, key, value) {
   return html.replace(re, `$1${value}$3`);
 }
 
+async function fetchRemoteServices(fallbackList) {
+  const url = 'https://drbrookskim.github.io/drbrooksservices/services.json';
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; DrBrooksStatsSync/1.0)' },
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      console.warn(`[warn] Remote services returned HTTP ${res.status}; keeping local (${fallbackList.length})`);
+      return { list: fallbackList, updated: false };
+    }
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) {
+      const updated = JSON.stringify(data) !== JSON.stringify(fallbackList);
+      console.log(`[info] Fetched remote services: ${data.length}${updated ? ' (updated)' : ''}`);
+      return { list: data, updated };
+    }
+    return { list: fallbackList, updated: false };
+  } catch (err) {
+    console.warn(`[warn] Remote services fetch failed (${err.message}); keeping local (${fallbackList.length})`);
+    return { list: fallbackList, updated: false };
+  }
+}
+
 async function main() {
   const profile = readJson(PROFILE_PATH);
   const novels = readJson(NOVELS_PATH);
-  const hubServices = readJson(HUB_SERVICES_PATH);
+  const localHubServices = readJson(HUB_SERVICES_PATH);
   const certs = readJson(CERTS_PATH);
+
+  let changed = false;
+  const { list: hubServices, updated: servicesUpdated } = await fetchRemoteServices(localHubServices);
+  if (servicesUpdated) {
+    fs.writeFileSync(HUB_SERVICES_PATH, JSON.stringify(hubServices, null, 2) + '\n', 'utf-8');
+    console.log('[updated] services/services.json');
+    changed = true;
+  }
 
   const prevStats = profile.stats || {};
   const brunchArticles = await fetchBrunchArticleCount(prevStats.brunchArticles ?? 193);
@@ -120,8 +155,6 @@ async function main() {
     servicesCount,
     certifications
   };
-
-  let changed = false;
 
   if (JSON.stringify(prevStats) !== JSON.stringify(nextStats)) {
     profile.stats = nextStats;
